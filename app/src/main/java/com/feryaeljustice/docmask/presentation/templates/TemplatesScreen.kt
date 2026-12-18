@@ -1,7 +1,6 @@
 package com.feryaeljustice.docmask.presentation.templates
 
 import android.widget.Toast
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -36,7 +35,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -51,8 +49,10 @@ import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -72,7 +72,6 @@ import com.feryaeljustice.docmask.domain.model.WatermarkTemplate
 import com.feryaeljustice.docmask.presentation.editor.EditorUiEvent
 import com.feryaeljustice.docmask.presentation.editor.EditorViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Suppress("LocalContextGetResourceValueCall")
 @Composable
 fun TemplatesScreen(
@@ -269,7 +268,6 @@ fun TemplatesScreen(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TemplateCard(
     template: WatermarkTemplate,
@@ -512,10 +510,19 @@ fun TemplateFormDialog(
                             fontWeight = FontWeight.Bold
                         )
                     }
+                    val opacitySliderState = rememberSliderState(
+                        opacity,
+                        0,
+                        0.1f..0.8f
+                    )
+                    LaunchedEffect(opacity) {
+                        if (opacitySliderState.value != opacity) {
+                            opacitySliderState.value = opacity
+                        }
+                    }
                     Slider(
-                        value = opacity,
+                        state = opacitySliderState,
                         onValueChange = { opacity = it },
-                        valueRange = 0.1f..0.8f,
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -525,17 +532,15 @@ fun TemplateFormDialog(
             Button(
                 onClick = {
                     if (title.isNotBlank() && purposeText.isNotBlank()) {
-                        val template = if (templateToEdit != null) {
-                            templateToEdit.copy(
-                                title = title,
-                                config = templateToEdit.config.copy(
-                                    purposeText = purposeText,
-                                    includeDate = includeDate,
-                                    opacity = opacity
-                                )
+                        val template = templateToEdit?.copy(
+                            title = title,
+                            config = templateToEdit.config.copy(
+                                purposeText = purposeText,
+                                includeDate = includeDate,
+                                opacity = opacity
                             )
-                        } else {
-                            WatermarkTemplate(
+                        )
+                            ?: WatermarkTemplate(
                                 title = title,
                                 config = WatermarkConfig(
                                     purposeText = purposeText,
@@ -544,7 +549,6 @@ fun TemplateFormDialog(
                                 ),
                                 isDefault = false
                             )
-                        }
                         onConfirm(template)
                     }
                 },

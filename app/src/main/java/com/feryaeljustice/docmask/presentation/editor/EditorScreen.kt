@@ -11,6 +11,10 @@ import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.material3.rememberSliderState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -340,7 +344,7 @@ fun DocMaskApp(
     if (showPhotoSourceSheet) {
         ModalBottomSheet(
             onDismissRequest = { showPhotoSourceSheet = false },
-            sheetState = rememberModalBottomSheetState()
+            sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
         ) {
             Column(
                 modifier = Modifier
@@ -1318,11 +1322,20 @@ fun EditorControlsPane(
                     color = MaterialTheme.colorScheme.primary
                 )
             }
+            val pixelSliderState = rememberSliderState(
+                currentPixelPercent.toFloat(),
+                17,
+                10f..100f
+            )
+            LaunchedEffect(currentPixelPercent) {
+                val target = currentPixelPercent.toFloat()
+                if (pixelSliderState.value != target) {
+                    pixelSliderState.value = target
+                }
+            }
             Slider(
-                value = currentPixelPercent.toFloat(),
+                state = pixelSliderState,
                 onValueChange = { onEvent(EditorUiEvent.UpdatePixelIntensity(it.toInt())) },
-                valueRange = 10f..100f,
-                steps = 17,
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("slider_pixel_intensity")
@@ -1423,11 +1436,19 @@ fun EditorControlsPane(
                 color = MaterialTheme.colorScheme.primary
             )
         }
+        val opacitySliderState = rememberSliderState(
+            currentOpacity,
+            13,
+            0.1f..0.8f
+        )
+        LaunchedEffect(currentOpacity) {
+            if (opacitySliderState.value != currentOpacity) {
+                opacitySliderState.value = currentOpacity
+            }
+        }
         Slider(
-            value = currentOpacity,
+            state = opacitySliderState,
             onValueChange = { onEvent(EditorUiEvent.UpdateWatermarkOpacity(it)) },
-            valueRange = 0.1f..0.8f,
-            steps = 13,
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("slider_watermark_opacity")

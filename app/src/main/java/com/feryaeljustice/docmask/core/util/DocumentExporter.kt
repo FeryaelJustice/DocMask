@@ -288,7 +288,7 @@ object DocumentExporter {
     }
 
     /**
-     * Generates a protected multi-page PDF document and writes it directly to the target storage.
+     * Generates a protected multipage PDF document and writes it directly to the target storage.
      */
     fun savePdfToStorage(
         context: Context,
@@ -304,7 +304,12 @@ object DocumentExporter {
             val fileName = "${title}_$timestamp.pdf"
             val cacheFile = File(exportDir, fileName)
 
-            PdfDocumentManager.createPdfFromBitmaps(bitmaps, cacheFile).getOrThrow()
+            val pdfResult = PdfDocumentManager.createPdfFromBitmaps(bitmaps, cacheFile)
+            if (pdfResult.isFailure) {
+                return Result.failure(
+                    pdfResult.exceptionOrNull() ?: IllegalStateException("Failed to create PDF")
+                )
+            }
 
             // Save to SAF destination if configured
             val safUri = saveToSafOrFallback(context, customStorageUri, fileName, "application/pdf") { out ->
